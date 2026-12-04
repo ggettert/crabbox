@@ -13441,6 +13441,7 @@ func TestApplyFileConfigCloudProviderBranches(t *testing.T) {
 		},
 		Hetzner: &fileHetznerConfig{Location: "fsn1", Image: "ubuntu-24.04", SSHKey: "hetzner-key"},
 		AWS: &fileAWSConfig{
+			SSHTransport:    AWSSSHTransportSSM,
 			Region:          "eu-central-1",
 			AMI:             "ami-test",
 			SecurityGroupID: "sg-test",
@@ -13483,8 +13484,8 @@ func TestApplyFileConfigCloudProviderBranches(t *testing.T) {
 	if cfg.Provider != "aws" || cfg.Access.ClientID != "access-id" || cfg.CoordToken != "coord-token" {
 		t.Fatalf("broker/access config not applied: provider=%s access=%#v token=%s", cfg.Provider, cfg.Access, cfg.CoordToken)
 	}
-	if cfg.Location != "fsn1" || cfg.ProviderKey != "hetzner-key" || cfg.HostID != "h-mac" || cfg.AWSRootGB != 123 {
-		t.Fatalf("hetzner/aws config not applied: location=%s key=%s host=%s root=%d", cfg.Location, cfg.ProviderKey, cfg.HostID, cfg.AWSRootGB)
+	if cfg.Location != "fsn1" || cfg.ProviderKey != "hetzner-key" || cfg.HostID != "h-mac" || cfg.AWSRootGB != 123 || cfg.AWSSSHTransport != AWSSSHTransportSSM {
+		t.Fatalf("hetzner/aws config not applied: location=%s key=%s host=%s root=%d transport=%s", cfg.Location, cfg.ProviderKey, cfg.HostID, cfg.AWSRootGB, cfg.AWSSSHTransport)
 	}
 	if cfg.Azure.OSDisk != "ephemeral" || !cfg.Azure.OSDiskExplicit || cfg.Azure.Network != "public" {
 		t.Fatalf("azure config not applied: %#v", cfg)
@@ -15229,7 +15230,7 @@ func TestLumeBindingEnvironmentContract(t *testing.T) {
 }
 
 func TestRunpodBindingFileContract(t *testing.T) {
-	wantDefaults := RunpodConfig{APIURL: "https://rest.runpod.io/v1", CloudType: "SECURE", InstanceID: "NVIDIA L4,NVIDIA RTX 4000 Ada Generation,NVIDIA RTX A4000,NVIDIA GeForce RTX 3090,NVIDIA GeForce RTX 4090,NVIDIA RTX A5000,NVIDIA RTX A4500", Image: "runpod/pytorch:2.8.0-py3.11-cuda12.8.1-cudnn-devel-ubuntu22.04", DiskGB: 20}
+	wantDefaults := RunpodConfig{APIURL: "https://api.runpod.io/v2", CloudType: "SECURE", InstanceID: "NVIDIA L4,NVIDIA RTX 4000 Ada Generation,NVIDIA RTX A4000,NVIDIA GeForce RTX 3090,NVIDIA GeForce RTX 4090,NVIDIA RTX A5000,NVIDIA RTX A4500", Image: "runpod/pytorch:2.8.0-py3.11-cuda12.8.1-cudnn-devel-ubuntu22.04", DiskGB: 20}
 	if got := baseConfig().Runpod; got != wantDefaults {
 		t.Fatalf("defaults=%#v want=%#v", got, wantDefaults)
 	}
